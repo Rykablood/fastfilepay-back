@@ -1,0 +1,57 @@
+// Таблица пользователя
+model User {
+    id           String  @id @default(cuid())
+    // telegram id
+    tgId         Int     @unique @map("tg_id")
+    // Описание профиля
+    description  String?
+    // Рейтинг пользователя
+    rating       Float   @default(0.0)
+    // Имеет ли пользователь подписку на мини приложенеи
+    isSubscribed Boolean @default(false)
+
+    createdAt DateTime @default(now()) @map("created_at")
+    updatedAt DateTime @updatedAt @map("updated_at")
+
+    briefcase Briefcase?
+
+    @@map("users")
+}
+
+model Briefcase {
+    id String @id @default(cuid())
+
+    // Связь. Один пользователь имеет один портфель
+    ownerId String @unique @map("owner_id")
+    owner   User   @relation(fields: [ownerId], references: [id])
+
+    createdAt DateTime @default(now()) @map("created_at")
+    updatedAt DateTime @updatedAt @map("updated_at")
+
+    files File[]
+
+    @@map("briefcases")
+}
+
+model File {
+    id     String @id @default(cuid())
+    // file_id из telegram
+    fileId String @map("file_id")
+
+    // Наименованеи и описание файла
+    name        String
+    descriptiom String?
+
+    // Банер и аватарка товара. Для пользователей, которые имеют подписку
+    avatar String?
+    banner String?
+
+    // Связь. Один портфель имеет много файлов
+    briefcaseId String    @map("brienfcase_id")
+    briefcase   Briefcase @relation(fields: [briefcaseId], references: [id])
+
+    createdAt DateTime @default(now()) @map("created_at")
+    updatedAt DateTime @updatedAt @map("updated_at")
+
+    @@map("files")
+}
